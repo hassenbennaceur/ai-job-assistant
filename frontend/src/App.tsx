@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./App.css";
 
 type Requirement = { skill: string; required: boolean; met: boolean; evidence: string };
 type Result = { score: number; missing: string[]; requirements: Requirement[] };
@@ -31,38 +32,58 @@ export default function App() {
   }
 
   return (
-    <main style={{ maxWidth: 700, margin: "2rem auto", padding: "0 1rem" }}>
-      <h1>AI Job Assistant</h1>
-      <p>
-        <input type="file" accept=".pdf,.docx" onChange={(e) => setCv(e.target.files?.[0] ?? null)} />
-      </p>
-      <textarea
-        rows={10}
-        style={{ width: "100%" }}
-        placeholder="Paste the full job description"
-        value={job}
-        onChange={(e) => setJob(e.target.value)}
-      />
-      <button onClick={analyze} disabled={!cv || !job.trim() || loading}>
-        {loading ? "Analyzing..." : "Analyze"}
-      </button>
+    <main className="page">
+      <header>
+        <h1>AI Job Assistant</h1>
+        <p>See how your CV matches a job before you apply.</p>
+      </header>
 
-      {error && <p role="alert">{error}</p>}
+      <div className="columns">
+        <section className="panel">
+          <label className="drop">
+            <input type="file" accept=".pdf,.docx" onChange={(e) => setCv(e.target.files?.[0] ?? null)} />
+            <strong>{cv ? cv.name : "Choose your CV"}</strong>
+            <span>{cv ? "Click to change the file" : "PDF or DOCX"}</span>
+          </label>
 
-      {result && (
-        <section>
-          <h2>Match: {result.score}%</h2>
-          <ul style={{ textAlign: "left" }}>
-            {result.requirements.map((r, i) => (
-              <li key={i}>
-                {r.met ? "✅" : "❌"} <strong>{r.skill}</strong>
-                {!r.required && " (nice to have)"}
-                {r.evidence && <div><small>{r.evidence}</small></div>}
-              </li>
-            ))}
-          </ul>
+          <label className="field" htmlFor="job">Job description</label>
+          <textarea
+            id="job"
+            rows={12}
+            placeholder="Paste the full job description"
+            value={job}
+            onChange={(e) => setJob(e.target.value)}
+          />
+          <button onClick={analyze} disabled={!cv || !job.trim() || loading}>
+            {loading ? "Comparing..." : "Compare CV to job"}
+          </button>
+          {error && <p className="error" role="alert">{error}</p>}
         </section>
-      )}
+
+        <section className="panel" aria-live="polite">
+          {!result && (
+            <p className="empty">{loading ? "Reading your CV and the job..." : "Your match report will appear here."}</p>
+          )}
+          {result && (
+            <>
+              <h2><span className="score">{result.score}%</span> match</h2>
+              <div className="bar"><div style={{ width: `${result.score}%` }} /></div>
+              <p>{result.requirements.length - result.missing.length} of {result.requirements.length} requirements found in your CV</p>
+              <ul>
+                {result.requirements.map((r, i) => (
+                  <li key={i} className={r.met ? "met" : "miss"}>
+                    <div>
+                      <strong>{r.skill}</strong>
+                      <span className="tag">{r.met ? "Found" : "Missing"}{!r.required && ", nice to have"}</span>
+                    </div>
+                    {r.evidence && <q>{r.evidence}</q>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
