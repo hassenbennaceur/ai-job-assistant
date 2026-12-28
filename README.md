@@ -1,4 +1,5 @@
 # AI Job Assistant
+<img width="1413" height="743" alt="Screenshot from 2026-12-28 15-00-15" src="https://github.com/user-attachments/assets/304d3ddc-ab96-43ab-abb2-54f5e7a98e36" />
 
 Upload your CV, paste a job description, and see how well they match: a score,
 the requirements you meet (with evidence from your CV) and the ones you miss.
